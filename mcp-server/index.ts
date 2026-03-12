@@ -37,13 +37,21 @@ interface Registry {
 }
 
 function readRegistry(): Registry {
-  return JSON.parse(fs.readFileSync(REGISTRY_PATH, "utf-8"));
+  try {
+    return JSON.parse(fs.readFileSync(REGISTRY_PATH, "utf-8"));
+  } catch (err) {
+    throw new Error(`Failed to parse registry.json: ${err instanceof Error ? err.message : err}`);
+  }
 }
 
 function readBuiltComponent(name: string): object | null {
   const filePath = path.join(PUBLIC_R_DIR, `${name}.json`);
   if (!fs.existsSync(filePath)) return null;
-  return JSON.parse(fs.readFileSync(filePath, "utf-8"));
+  try {
+    return JSON.parse(fs.readFileSync(filePath, "utf-8"));
+  } catch (err) {
+    throw new Error(`Failed to parse ${name}.json: ${err instanceof Error ? err.message : err}`);
+  }
 }
 
 function readSourceFile(relativePath: string): string | null {
